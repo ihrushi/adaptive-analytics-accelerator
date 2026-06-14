@@ -1,0 +1,308 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=0.72in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+
+\definecolor{rgblue}{HTML}{1F4E79}
+\definecolor{rggrey}{HTML}{F2F5F7}
+\definecolor{rgline}{HTML}{D9E2EA}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=rgblue,
+  urlcolor=rgblue,
+  pdftitle={Adaptive Analytics Accelerator GL Trial Balance Transport Guide},
+  pdfauthor={Hrushikesh Khopkar}
+}
+
+\pagestyle{fancy}
+\setlength{\headheight}{14pt}
+\fancyhf{}
+\lhead{\textcolor{rgblue}{Adaptive Analytics Accelerator}}
+\rhead{GL Trial Balance Dimensional Model}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt}
+\renewcommand{\arraystretch}{1.25}
+
+\newcommand{\sectionrule}{\vspace{-4pt}\textcolor{rgline}{\hrule}\vspace{8pt}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\labelcell}[1]{\textbf{\textcolor{rgblue}{#1}}}
+
+\begin{document}
+
+\begin{titlepage}
+  \vspace*{0.35in}
+  {\Huge \textbf{\textcolor{rgblue}{Adaptive Analytics Accelerator}}}\\[0.16in]
+  {\LARGE Oracle E-Business Suite R12}\\[0.06in]
+  {\LARGE GL Trial Balance Dimensional Model}\\[0.24in]
+  \textcolor{rgline}{\rule{\textwidth}{1pt}}\\[0.24in]
+  {\Large Transport Package Guide}\\[0.18in]
+  \begin{tabular}{>{\bfseries}p{1.55in}p{4.7in}}
+    Creator & Hrushikesh Khopkar \\
+    Package version & 0.1.0 \\
+    Package date & 14 June 2026 \\
+    Source system & Oracle E-Business Suite R12 \\
+    Module & General Ledger \\
+  \end{tabular}
+  \vfill
+  \fcolorbox{rgline}{rggrey}{
+    \begin{minipage}{0.94\textwidth}
+      This document describes the reusable reporting transport package for an
+      account-type-level General Ledger trial balance dimensional model. It is
+      intended for functional owners, data modelers, DBAs, and report developers
+      who need to review, deploy, or extend the SQL and PL/SQL artifacts.
+    \end{minipage}
+  }
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section{Executive Summary}
+\sectionrule
+
+This transport package delivers an Oracle E-Business Suite R12 General Ledger
+trial balance reporting model at account type summary grain. The model converts
+posted functional-currency GL balances into a star schema suitable for finance
+statement summary reporting, controller review, and repeatable dimensional
+reporting.
+
+The included SQL artifacts create dimensions, a fact table, refresh audit
+objects, a staging table, a reporting view, and a PL/SQL refresh package. The
+refresh package supports full and incremental refresh modes for one selected
+ledger and one selected accounting period.
+
+\section{Confirmed Reporting Scope}
+\sectionrule
+
+\begin{longtable}{>{\bfseries}p{2.05in}p{4.65in}}
+\toprule
+Area & Confirmed design choice \\
+\midrule
+Source system & Oracle E-Business Suite R12 \\
+Application module & General Ledger \\
+Report subject & Trial balance \\
+Fact grain & Ledger, accounting period, account type, balance type, currency \\
+Ledger scope & One selected ledger per refresh \\
+Period scope & One selected accounting period per refresh \\
+Currency basis & Ledger functional currency \\
+Balance type & Actual balances only \\
+Posting rule & Posted balances sourced from \code{GL\_BALANCES} \\
+Zero-balance rule & Exclude rows where opening, debit, credit, and closing are all zero \\
+Account type source & \code{GL\_CODE\_COMBINATIONS.ACCOUNT\_TYPE} \\
+Account types & Asset, Liability, Equity, Revenue, Expense \\
+\bottomrule
+\end{longtable}
+
+\section{Dimensional Model}
+\sectionrule
+
+\subsection{Star Schema}
+
+The model is centered on \code{XXRG\_FACT\_GL\_TB\_ATYPE}. The fact records one
+summary balance row for each account type within the selected ledger, period,
+balance type, and currency.
+
+\begin{center}
+\begin{tabular}{ccc}
+\fbox{\begin{minipage}{1.55in}\centering
+\small\textbf{XXRG\_DIM}\\\small\textbf{LEDGER}\\Ledger metadata
+\end{minipage}}
+&
+\fbox{\begin{minipage}{1.95in}\centering
+\small\textbf{XXRG\_DIM}\\\small\textbf{GL\_PERIOD}\\Accounting period
+\end{minipage}}
+&
+\fbox{\begin{minipage}{1.85in}\centering
+\small\textbf{XXRG\_DIM}\\\small\textbf{ACCOUNT\_TYPE}\\A, L, O, R, E
+\end{minipage}}
+\\[0.32in]
+&
+\fbox{\begin{minipage}{2.55in}\centering
+\small\textbf{XXRG\_FACT}\\\small\textbf{GL\_TB\_ATYPE}\\Opening balance\\Period debit / credit\\Closing balance
+\end{minipage}}
+&
+\\[0.32in]
+\fbox{\begin{minipage}{1.55in}\centering
+\small\textbf{XXRG\_DIM}\\\small\textbf{BAL\_TYPE}\\Actual
+\end{minipage}}
+&
+\fbox{\begin{minipage}{1.95in}\centering
+\small\textbf{XXRG\_DIM}\\\small\textbf{CURRENCY}\\Functional currency
+\end{minipage}}
+&
+\fbox{\begin{minipage}{1.85in}\centering
+\small\textbf{XXRG\_DIM}\\\small\textbf{REFRESH\_RUN}\\Refresh audit
+\end{minipage}}
+\end{tabular}
+\end{center}
+
+\subsection{Main Objects}
+
+\begin{longtable}{>{\ttfamily}p{2.75in}p{3.95in}}
+\toprule
+\normalfont Object & Purpose \\
+\midrule
+XXRG\_FACT\_GL\_TB\_ATYPE & Trial balance fact at account type grain \\
+XXRG\_DIM\_LEDGER & EBS ledger dimension \\
+XXRG\_DIM\_GL\_PERIOD & Accounting period dimension \\
+XXRG\_DIM\_ACCOUNT\_TYPE & Standardized EBS account type dimension \\
+XXRG\_DIM\_BAL\_TYPE & Balance type dimension, seeded with actual balances \\
+XXRG\_DIM\_CURRENCY & Ledger functional currency dimension \\
+XXRG\_DIM\_REFRESH\_RUN & Refresh audit and control dimension \\
+XXRG\_STG\_GL\_TB\_ATYPE & Session-private staging table for refresh processing \\
+XXRG\_V\_GL\_TB\_ATYPE & Reporting view over fact and dimensions \\
+XXRG\_GL\_TB\_REFRESH\_PKG & PL/SQL refresh package \\
+\bottomrule
+\end{longtable}
+
+\section{Source Extraction Pattern}
+\sectionrule
+
+The refresh package reads from these EBS R12 General Ledger source tables:
+
+\begin{itemize}
+  \item \code{GL\_LEDGERS}
+  \item \code{GL\_PERIODS}
+  \item \code{GL\_BALANCES}
+  \item \code{GL\_CODE\_COMBINATIONS}
+\end{itemize}
+
+The source filters for the confirmed scope are:
+
+\begin{verbatim}
+gb.actual_flag = 'A'
+gb.currency_code = gl.currency_code
+gb.template_id IS NULL
+NVL(gcc.summary_flag, 'N') = 'N'
+gcc.account_type IN ('A', 'L', 'O', 'R', 'E')
+\end{verbatim}
+
+\section{Balance Logic}
+\sectionrule
+
+The package stores signed balances consistently and derives debit/credit
+presentation columns separately.
+
+\begin{longtable}{>{\bfseries}p{2.2in}p{4.5in}}
+\toprule
+Measure & Formula \\
+\midrule
+Opening balance & \code{begin\_balance\_dr - begin\_balance\_cr} \\
+Period debit & \code{period\_net\_dr} \\
+Period credit & \code{period\_net\_cr} \\
+Period net activity & \code{period\_debit - period\_credit} \\
+Closing balance & \code{opening\_balance + period\_net\_activity} \\
+Debit presentation & Amount when signed amount is greater than or equal to zero \\
+Credit presentation & Absolute value when signed amount is less than zero \\
+\bottomrule
+\end{longtable}
+
+\section{Refresh and Deployment}
+\sectionrule
+
+\subsection{Execution Order}
+
+Run the SQL scripts in this order:
+
+\begin{verbatim}
+@sql/ddl/001_gl_trial_balance_dim_model.sql
+@sql/packages/xxrg_gl_tb_refresh_pkg.pks
+@sql/packages/xxrg_gl_tb_refresh_pkg.pkb
+\end{verbatim}
+
+\subsection{Example Full Refresh}
+
+\begin{verbatim}
+VAR l_refresh_run_key NUMBER
+
+EXEC xxrg_gl_tb_refresh_pkg.refresh_full(
+    p_ledger_id       => 2021,
+    p_period_name     => 'JAN-24',
+    p_refresh_run_key => :l_refresh_run_key
+);
+
+PRINT l_refresh_run_key
+COMMIT;
+\end{verbatim}
+
+\subsection{Example Incremental Refresh}
+
+\begin{verbatim}
+VAR l_refresh_run_key NUMBER
+
+EXEC xxrg_gl_tb_refresh_pkg.refresh_incremental(
+    p_ledger_id       => 2021,
+    p_period_name     => 'JAN-24',
+    p_refresh_run_key => :l_refresh_run_key
+);
+
+PRINT l_refresh_run_key
+COMMIT;
+\end{verbatim}
+
+The package does not issue \code{COMMIT}. The caller, scheduler, or deployment
+framework controls the transaction boundary.
+
+\section{Controls and Reconciliation}
+\sectionrule
+
+Recommended post-refresh checks:
+
+\begin{itemize}
+  \item Confirm the refresh status in \code{XXRG\_DIM\_REFRESH\_RUN}.
+  \item Compare staged row counts and merged row counts for the selected run.
+  \item Reconcile total opening balance, period debit, period credit, and closing
+        balance back to \code{GL\_BALANCES} using the same ledger, period,
+        currency, and account type filters.
+  \item Validate that no all-zero rows were retained in the fact table.
+  \item Validate that the account type values are limited to A, L, O, R, and E.
+\end{itemize}
+
+\section{Known Limitation and Extension Path}
+\sectionrule
+
+This model is intentionally summarized at account type grain. It supports
+summary financial statement reporting, but it cannot drill down to natural
+account from the same fact table because natural account has been aggregated
+away.
+
+To support true natural-account drilldown later, add a second lower-grain fact:
+
+\begin{verbatim}
+ledger, period, account type, natural account, balance type, currency
+\end{verbatim}
+
+\section{Transport Package Contents}
+\sectionrule
+
+\begin{longtable}{p{3.25in}p{3.45in}}
+\toprule
+File & Purpose \\
+\midrule
+\code{docs/adaptive\_analytics\_accelerator\_gl\_tb\_transport\_guide.pdf} & Professional descriptive guide \\
+\code{sql/ddl/001\_gl\_trial\_balance\_dim\_model.sql} & Dimensional DDL \\
+\code{sql/packages/xxrg\_gl\_tb\_refresh\_pkg.pks} & PL/SQL package specification \\
+\code{sql/packages/xxrg\_gl\_tb\_refresh\_pkg.pkb} & PL/SQL package body \\
+\code{MANIFEST.md} & Transport manifest, credit, and execution order \\
+\bottomrule
+\end{longtable}
+
+\section{Credits}
+\sectionrule
+
+Created by Hrushikesh Khopkar. The package reflects the ERP/CX/HCM functional
+reporting and data modeling workflow captured in the reusable
+\code{adaptive-analytics-accelerator} skill.
+
+\end{document}

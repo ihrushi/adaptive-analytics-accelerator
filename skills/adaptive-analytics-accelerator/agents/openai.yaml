@@ -1,0 +1,4 @@
+interface:
+  display_name: "Adaptive Analytics Accelerator"
+  short_description: "Accelerate ERP/CX/HCM dimensional analytics"
+  default_prompt: "Use $adaptive-analytics-accelerator to ask sequential reporting questions, design the dimensional model, generate SQL/PLSQL artifacts, and package a professional transport deliverable."
