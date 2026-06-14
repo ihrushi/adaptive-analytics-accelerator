@@ -1,5 +1,11 @@
 # GL Trial Balance Dimensional Model
 
+Project: `adaptive-analytics-accelerator`
+
+Sample asset: this document reflects an EBS R12 GL trial balance trial run. The
+skill is generic; new users should generate domain-specific documentation from
+their live choices.
+
 This folder contains Oracle SQL artifacts for an Oracle E-Business Suite R12
 General Ledger trial balance model.
 

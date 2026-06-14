@@ -1,10 +1,16 @@
-# Adaptive Analytics Accelerator GL Trial Balance Transport Package
+# adaptive-analytics-accelerator GL Trial Balance Transport Package
 
-Package: `reportinggenie_gl_tb_transport_v0.1.1`
+Project: `adaptive-analytics-accelerator`
 
-Version: `0.1.1`
+Sample asset: this manifest reflects an EBS R12 GL trial balance trial run. Use
+it only as a formatting example unless the live scope matches this source and
+reporting subject.
 
-Date: `2026-06-13`
+Package: `adaptive-analytics-accelerator_gl_tb_transport_v0.1.2`
+
+Version: `0.1.2`
+
+Date: `2026-06-14`
 
 Created by: Hrushikesh Khopkar
 
@@ -17,7 +23,7 @@ balance dimensional reporting model.
 ## Contents
 
 ```text
-docs/reportinggenie_gl_tb_transport_guide.pdf
+docs/adaptive-analytics-accelerator_gl_tb_transport_guide.pdf
 sql/ddl/001_gl_trial_balance_dim_model.sql
 sql/packages/xxrg_gl_tb_refresh_pkg.pks
 sql/packages/xxrg_gl_tb_refresh_pkg.pkb

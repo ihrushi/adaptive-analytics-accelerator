@@ -1,0 +1,156 @@
+{
+  "project": "adaptive-analytics-accelerator",
+  "createdBy": "Hrushikesh Khopkar",
+  "contractType": "oracle-analytics-smml-base-spec",
+  "importableSmml": false,
+  "reasonNotImportable": "No Oracle Semantic Modeler baseline export, Git-cloned SMML project, or rpdtojson folder was supplied for this quick trial.",
+  "githubTarget": {
+    "repository": "ihrushi/adaptive-analytics-accelerator",
+    "branch": "main",
+    "path": "semantic/procurement-spend"
+  },
+  "semanticModel": {
+    "name": "Procurement Spend Analytics",
+    "businessModel": "Procurement Spend",
+    "subjectArea": "Procurement Spend Analytics",
+    "sourceConnectionPlaceholder": "AA_PROCUREMENT_DW",
+    "physicalObjects": [
+      "AA_V_PO_SPEND",
+      "AA_FACT_PO_SPEND",
+      "AA_DIM_SUPPLIER",
+      "AA_DIM_BUYER",
+      "AA_DIM_ITEM",
+      "AA_DIM_ORG",
+      "AA_DIM_PO_STATUS",
+      "AA_DIM_CURRENCY",
+      "AA_DIM_DATE"
+    ],
+    "factGrain": "One row per purchase order line per accounting date",
+    "logicalFactTables": [
+      {
+        "name": "Purchase Order Spend",
+        "source": "AA_V_PO_SPEND",
+        "grain": "Purchase order line"
+      }
+    ],
+    "logicalDimensions": [
+      {
+        "name": "Supplier",
+        "source": "AA_DIM_SUPPLIER",
+        "key": "SUPPLIER_ID",
+        "attributes": [
+          "Supplier Name",
+          "Supplier Type",
+          "Country Code"
+        ]
+      },
+      {
+        "name": "Buyer",
+        "source": "AA_DIM_BUYER",
+        "key": "BUYER_ID",
+        "attributes": [
+          "Buyer Name"
+        ]
+      },
+      {
+        "name": "Item",
+        "source": "AA_DIM_ITEM",
+        "key": "ITEM_ID",
+        "attributes": [
+          "Item Number",
+          "Item Description",
+          "Category Name"
+        ]
+      },
+      {
+        "name": "Organization",
+        "source": "AA_DIM_ORG",
+        "key": "ORG_ID",
+        "attributes": [
+          "Organization Name"
+        ]
+      },
+      {
+        "name": "Accounting Date",
+        "source": "AA_DIM_DATE",
+        "key": "DATE_KEY",
+        "hierarchy": [
+          "Calendar Year",
+          "Calendar Quarter",
+          "Calendar Month",
+          "Calendar Date"
+        ]
+      },
+      {
+        "name": "Purchase Order Status",
+        "source": "AA_DIM_PO_STATUS",
+        "key": "PO_STATUS",
+        "attributes": [
+          "Status Description"
+        ]
+      },
+      {
+        "name": "Currency",
+        "source": "AA_DIM_CURRENCY",
+        "key": "CURRENCY_CODE",
+        "attributes": [
+          "Currency Name"
+        ]
+      }
+    ],
+    "measures": [
+      {
+        "name": "Ordered Quantity",
+        "sourceColumn": "ORDERED_QTY",
+        "aggregation": "SUM",
+        "unit": "Quantity"
+      },
+      {
+        "name": "Ordered Amount",
+        "sourceColumn": "ORDERED_AMT",
+        "aggregation": "SUM",
+        "unit": "Transaction currency"
+      },
+      {
+        "name": "Received Amount",
+        "sourceColumn": "RECEIVED_AMT",
+        "aggregation": "SUM",
+        "unit": "Transaction currency"
+      },
+      {
+        "name": "Invoiced Amount",
+        "sourceColumn": "INVOICED_AMT",
+        "aggregation": "SUM",
+        "unit": "Transaction currency"
+      },
+      {
+        "name": "Open Amount",
+        "formula": "Ordered Amount - Invoiced Amount",
+        "sourceColumn": "OPEN_AMT",
+        "aggregation": "SUM",
+        "unit": "Transaction currency"
+      }
+    ],
+    "presentationFolders": [
+      "Spend Measures",
+      "Supplier",
+      "Buyer",
+      "Item",
+      "Organization",
+      "Accounting Date",
+      "Purchase Order",
+      "Currency"
+    ],
+    "securityAssumptions": [
+      "No row-level security was specified in the quick trial.",
+      "Organization-level security can be added after user roles and org access rules are confirmed."
+    ],
+    "validationChecklist": [
+      "Create or patch the Oracle Semantic Modeler project in the target GitHub path.",
+      "Map AA_V_PO_SPEND as the primary physical source.",
+      "Hide surrogate keys from presentation users.",
+      "Run Check Consistency in Oracle Semantic Modeler.",
+      "Run Advanced Check before deployment."
+    ]
+  }
+}

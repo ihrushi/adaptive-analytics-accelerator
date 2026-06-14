@@ -1,4 +1,4 @@
 interface:
   display_name: "Adaptive Analytics Accelerator"
-  short_description: "Accelerate ERP/CX/HCM dimensional analytics"
-  default_prompt: "Use $adaptive-analytics-accelerator to ask sequential reporting questions, design the dimensional model, generate SQL/PLSQL artifacts, and package a professional transport deliverable."
+  short_description: "Generate governed SQL/PLSQL, ER diagrams, and OAC SMML"
+  default_prompt: "Use $adaptive-analytics-accelerator to ask sequential reporting questions for any source and functional domain, log the questions and answers, generate a simple dimensional ER/star-schema diagram, apply dimensional integrity and naming-convention checks, support changed-answer revision loops, then produce the two-part delivery: Part 1 SQL DDL plus PL/SQL extraction/transformation packages derived from the live choices, and Part 2 Oracle Analytics Cloud Semantic Model Markup Language (SMML) base spec or semantic contract. Add documentation and transport deliverables when requested."

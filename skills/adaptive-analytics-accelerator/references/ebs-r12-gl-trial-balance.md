@@ -1,6 +1,10 @@
 # EBS R12 GL Trial Balance Pattern
 
-Use this reference when the selected source is Oracle E-Business Suite R12 General Ledger and the reporting subject is trial balance or GL account balances.
+Project: `adaptive-analytics-accelerator`
+
+Use this reference when the live selected source is Oracle E-Business Suite R12 General Ledger and the reporting subject is trial balance or GL account balances.
+
+This pattern is not a default requirement. Apply it only after the current user confirms EBS R12 GL and the relevant GL balance/reporting need. Adapt grain, filters, dimensions, and deliverables to the current user's answers.
 
 ## Source Tables
 
@@ -11,7 +15,7 @@ Use this reference when the selected source is Oracle E-Business Suite R12 Gener
 
 ## Core Filters
 
-Use these filters for posted actual functional-currency balances:
+Use these filters only when the live answers confirm posted actual functional-currency balances:
 
 ```sql
 gb.actual_flag = 'A'
@@ -100,4 +104,4 @@ assets/templates/ebs-r12-gl-trial-balance/transport/gl_trial_balance_transport_g
 assets/templates/ebs-r12-gl-trial-balance/transport/MANIFEST.md
 ```
 
-Copy these templates to the user's project and adapt names, grain, columns, and filters based on confirmed answers.
+Copy these templates to the user's project and adapt names, grain, columns, filters, refresh mode, documentation, and transport contents based on the live confirmed answers. If the live answers do not match account-type summary grain, do not use these templates as-is.

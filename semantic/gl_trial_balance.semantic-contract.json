@@ -1,0 +1,227 @@
+{
+  "project": "adaptive-analytics-accelerator",
+  "contract_version": "0.1.0",
+  "created_by": "Hrushikesh Khopkar",
+  "contract_status": "GitHub-ready semantic contract, not direct Oracle SMML import",
+  "primary_target": "Oracle Analytics Semantic Model Markup Language (SMML)",
+  "github_delivery": {
+    "repository": "TO_BE_CONFIRMED",
+    "branch": "TO_BE_CONFIRMED",
+    "path": "semantic/oracle-analytics-smml/",
+    "readiness_note": "Oracle Analytics Cloud SMML artifacts must be placed in a confirmed GitHub repository before the semantic model delivery is operationally usable."
+  },
+  "semantic_model": {
+    "name": "GL Trial Balance",
+    "subject_area": "GL Trial Balance",
+    "business_purpose": "Analyze Oracle E-Business Suite R12 General Ledger trial balance balances by ledger, period, account type, balance type, and currency.",
+    "source_system": "Oracle E-Business Suite R12",
+    "source_module": "General Ledger",
+    "fact_grain": "One row per ledger, period, account type, balance type, and currency.",
+    "recommended_physical_source": "XXRG_V_GL_TB_ATYPE"
+  },
+  "physical_layer": {
+    "connection_name": "TO_BE_CONFIRMED",
+    "database_schema": "TO_BE_CONFIRMED",
+    "objects": [
+      {
+        "name": "XXRG_V_GL_TB_ATYPE",
+        "type": "VIEW",
+        "role": "Primary reporting view for the semantic model"
+      },
+      {
+        "name": "XXRG_FACT_GL_TB_ATYPE",
+        "type": "TABLE",
+        "role": "Account-type grain trial balance fact"
+      },
+      {
+        "name": "XXRG_DIM_LEDGER",
+        "type": "TABLE",
+        "role": "Ledger dimension"
+      },
+      {
+        "name": "XXRG_DIM_GL_PERIOD",
+        "type": "TABLE",
+        "role": "Accounting period dimension"
+      },
+      {
+        "name": "XXRG_DIM_ACCOUNT_TYPE",
+        "type": "TABLE",
+        "role": "EBS account type dimension"
+      },
+      {
+        "name": "XXRG_DIM_BAL_TYPE",
+        "type": "TABLE",
+        "role": "Balance type dimension"
+      },
+      {
+        "name": "XXRG_DIM_CURRENCY",
+        "type": "TABLE",
+        "role": "Currency dimension"
+      }
+    ]
+  },
+  "logical_model": {
+    "business_model": "GL Trial Balance",
+    "fact_table": {
+      "logical_name": "Trial Balance Balances",
+      "physical_source": "XXRG_V_GL_TB_ATYPE",
+      "hidden_keys": [
+        "GL_TB_ATYPE_KEY",
+        "REFRESH_RUN_KEY"
+      ]
+    },
+    "dimensions": [
+      {
+        "logical_name": "Ledger",
+        "physical_source": "XXRG_DIM_LEDGER",
+        "recommended_attributes": [
+          "SOURCE_LEDGER_ID",
+          "LEDGER_NAME",
+          "LEDGER_SHORT_NAME",
+          "CHART_OF_ACCOUNTS_ID"
+        ]
+      },
+      {
+        "logical_name": "Accounting Period",
+        "physical_source": "XXRG_DIM_GL_PERIOD",
+        "recommended_attributes": [
+          "PERIOD_SET_NAME",
+          "PERIOD_TYPE",
+          "PERIOD_NAME",
+          "PERIOD_YEAR",
+          "PERIOD_NUM"
+        ]
+      },
+      {
+        "logical_name": "Account Type",
+        "physical_source": "XXRG_DIM_ACCOUNT_TYPE",
+        "recommended_attributes": [
+          "ACCOUNT_TYPE_CODE",
+          "ACCOUNT_TYPE_NAME",
+          "FINANCIAL_STATEMENT_TYPE",
+          "NORMAL_BALANCE_SIDE"
+        ]
+      },
+      {
+        "logical_name": "Balance Type",
+        "physical_source": "XXRG_DIM_BAL_TYPE",
+        "recommended_attributes": [
+          "BALANCE_TYPE_CODE",
+          "BALANCE_TYPE_NAME"
+        ]
+      },
+      {
+        "logical_name": "Currency",
+        "physical_source": "XXRG_DIM_CURRENCY",
+        "recommended_attributes": [
+          "CURRENCY_CODE"
+        ]
+      }
+    ]
+  },
+  "joins": [
+    {
+      "from": "XXRG_FACT_GL_TB_ATYPE.LEDGER_KEY",
+      "to": "XXRG_DIM_LEDGER.LEDGER_KEY",
+      "cardinality": "many-to-one"
+    },
+    {
+      "from": "XXRG_FACT_GL_TB_ATYPE.PERIOD_KEY",
+      "to": "XXRG_DIM_GL_PERIOD.PERIOD_KEY",
+      "cardinality": "many-to-one"
+    },
+    {
+      "from": "XXRG_FACT_GL_TB_ATYPE.ACCOUNT_TYPE_KEY",
+      "to": "XXRG_DIM_ACCOUNT_TYPE.ACCOUNT_TYPE_KEY",
+      "cardinality": "many-to-one"
+    },
+    {
+      "from": "XXRG_FACT_GL_TB_ATYPE.BALANCE_TYPE_KEY",
+      "to": "XXRG_DIM_BAL_TYPE.BALANCE_TYPE_KEY",
+      "cardinality": "many-to-one"
+    },
+    {
+      "from": "XXRG_FACT_GL_TB_ATYPE.CURRENCY_KEY",
+      "to": "XXRG_DIM_CURRENCY.CURRENCY_KEY",
+      "cardinality": "many-to-one"
+    }
+  ],
+  "measures": [
+    {
+      "logical_name": "Opening Balance",
+      "source_column": "OPENING_BALANCE",
+      "aggregation": "SUM",
+      "description": "Signed opening balance calculated as begin debit minus begin credit."
+    },
+    {
+      "logical_name": "Opening Balance Debit",
+      "source_column": "OPENING_BALANCE_DR",
+      "aggregation": "SUM",
+      "description": "Debit presentation amount for opening balance."
+    },
+    {
+      "logical_name": "Opening Balance Credit",
+      "source_column": "OPENING_BALANCE_CR",
+      "aggregation": "SUM",
+      "description": "Credit presentation amount for opening balance."
+    },
+    {
+      "logical_name": "Period Debit",
+      "source_column": "PERIOD_DEBIT",
+      "aggregation": "SUM",
+      "description": "Period debit movement."
+    },
+    {
+      "logical_name": "Period Credit",
+      "source_column": "PERIOD_CREDIT",
+      "aggregation": "SUM",
+      "description": "Period credit movement."
+    },
+    {
+      "logical_name": "Period Net Activity",
+      "source_column": "PERIOD_NET_ACTIVITY",
+      "aggregation": "SUM",
+      "description": "Period debit minus period credit."
+    },
+    {
+      "logical_name": "Closing Balance",
+      "source_column": "CLOSING_BALANCE",
+      "aggregation": "SUM",
+      "description": "Opening balance plus period net activity."
+    },
+    {
+      "logical_name": "Closing Balance Debit",
+      "source_column": "CLOSING_BALANCE_DR",
+      "aggregation": "SUM",
+      "description": "Debit presentation amount for closing balance."
+    },
+    {
+      "logical_name": "Closing Balance Credit",
+      "source_column": "CLOSING_BALANCE_CR",
+      "aggregation": "SUM",
+      "description": "Credit presentation amount for closing balance."
+    }
+  ],
+  "presentation_layer": {
+    "subject_area": "GL Trial Balance",
+    "folders": [
+      "Ledger",
+      "Accounting Period",
+      "Account Type",
+      "Balance Type",
+      "Currency",
+      "Balances"
+    ]
+  },
+  "security": {
+    "row_level_security": "TO_BE_CONFIRMED",
+    "data_access_notes": "Ledger access rules should be confirmed before publishing to a shared Oracle Analytics environment."
+  },
+  "validation": {
+    "required_oracle_checks": [
+      "Check Consistency",
+      "Advanced Check"
+    ],
+    "notes": "Apply this contract to an Oracle-generated SMML baseline and validate in Semantic Modeler before deployment."
+  }
+}
